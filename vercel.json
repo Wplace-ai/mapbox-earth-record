@@ -1,0 +1,16 @@
+{
+  "env": {
+    "NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN": "@mapbox_token",
+    "NEXT_PUBLIC_SITE_URL": "https://demo.wplace.ai"
+  },
+  "build": {
+    "env": {
+      "NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN": "@mapbox_token"
+    }
+  },
+  "functions": {
+    "app/**": {
+      "maxDuration": 30
+    }
+  }
+}

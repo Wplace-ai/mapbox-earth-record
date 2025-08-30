@@ -1,0 +1,41 @@
+{
+  "name": "mapbox-earth-recorder-html",
+  "version": "1.0.0",
+  "description": "Pure HTML/CSS/JavaScript implementation of Mapbox Earth Recorder by Wplace.ai - no build tools required",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "serve": "npx serve .",
+    "dev": "npx live-server --port=8000",
+    "test": "open test.html"
+  },
+  "keywords": [
+    "mapbox",
+    "earth",
+    "recorder",
+    "video",
+    "animation",
+    "html",
+    "javascript",
+    "webgl",
+    "wplace.ai",
+    "location",
+    "geography",
+    "travel",
+    "open-source"
+  ],
+  "author": "Wplace.ai",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/mapbox-earth-recorder.git"
+  },
+  "homepage": "https://wplace.ai",
+  "devDependencies": {
+    "live-server": "^1.2.2",
+    "serve": "^14.2.1"
+  },
+  "engines": {
+    "node": ">=12.0.0"
+  }
+}

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapbox Earth Recorder</title>
+    <!-- Inter Font (same as NextJS version) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <!-- Lucide Icons (using unpkg CDN) -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body>
+    <main class="homepage">
+        <!-- Navigation -->
+        <nav class="nav-container">
+            <div class="nav-content">
+                <div class="nav-brand">
+                    <div class="brand-icon">
+                        <i data-lucide="globe"></i>
+                    </div>
+                    <div>
+                        <h1 class="brand-title">Mapbox Earth Recorder</h1>
+                        <p style="font-size: 12px; color: #93c5fd; margin: 0;">Open Source by <a href="https://wplace.ai" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: underline;">Wplace.ai</a></p>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <a href="https://wplace.ai" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="font-size: 14px; background: rgba(255, 255, 255, 0.1) !important; color: white !important; border: 1px solid rgba(255, 255, 255, 0.2) !important;" onmouseover="this.style.background='rgba(255, 255, 255, 0.9)'; this.style.color='#1f2937';" onmouseout="this.style.background='rgba(255, 255, 255, 0.1)'; this.style.color='white';">
+                        <i data-lucide="external-link"></i>
+                        Visit Wplace.ai
+                    </a>
+                    <a href="studio.html" class="btn btn-primary">
+                        <i data-lucide="play"></i>
+                        Launch Studio
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-content">
+                <div class="hero-icon">
+                    <div style="padding: 16px; background: rgba(37, 99, 235, 0.2); border-radius: 50%; display: inline-block;">
+                        <i data-lucide="video" style="width: 64px; height: 64px; color: #60a5fa;"></i>
+                    </div>
+                </div>
+                
+                <h2 class="hero-title">
+                    Record Amazing
+                    <span class="gradient-text">Earth Zoom</span>
+                    Animations
+                </h2>
+                
+                <p class="hero-description" style="max-width: 42rem; margin: 0 auto 2rem auto;">
+                    Open source Earth zoom recording tool from <a href="https://wplace.ai" target="_blank" rel="noopener noreferrer" style="color: #93c5fd; text-decoration: underline;">Wplace.ai</a>. 
+                    Create professional videos showcasing locations, travel routes, and geographic stories with smooth zoom animations.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="studio.html" class="btn btn-gradient btn-lg">
+                        <i data-lucide="sparkles"></i>
+                        Start Recording
+                    </a>
+                    <a href="https://wplace.ai" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-lg" style="background: rgba(255, 255, 255, 0.1) !important; color: white !important; border: 1px solid rgba(255, 255, 255, 0.2) !important;" onmouseover="this.style.background='rgba(255, 255, 255, 0.9)'; this.style.color='#1f2937';" onmouseout="this.style.background='rgba(255, 255, 255, 0.1)'; this.style.color='white';">
+                        <i data-lucide="map-pin"></i>
+                        Explore Wplace.ai
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Wplace.ai Integration Section -->
+        <section class="wplace-section">
+            <div style="max-width: 64rem; margin: 0 auto;">
+                <div style="padding: 32px; background: linear-gradient(135deg, rgba(147, 51, 234, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%); border-radius: 16px; backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.1);">
+                <div style="text-align: center; margin-bottom: 32px;">
+                    <div style="display: flex; justify-content: center; margin-bottom: 16px;">
+                        <div style="padding: 12px; background: rgba(147, 51, 234, 0.2); border-radius: 8px;">
+                            <i data-lucide="map-pin" style="width: 32px; height: 32px; color: #a855f7;"></i>
+                        </div>
+                    </div>
+                    <h3 class="cta-title">Powered by Wplace.ai</h3>
+                    <p class="cta-description">
+                        This open source Earth recording tool is part of the <a href="https://wplace.ai" target="_blank" rel="noopener noreferrer" style="color: #a855f7; text-decoration: underline;">Wplace.ai</a> ecosystem - 
+                        a platform for discovering and sharing location-based content with AI-powered insights.
+                    </p>
+                </div>
+                
+                <div class="wplace-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-bottom: 32px;">
+                    <!-- Responsive: single column on small screens -->
+                    <style>
+                        @media (max-width: 768px) {
+                            .wplace-grid {
+                                grid-template-columns: 1fr !important;
+                            }
+                        }
+                    </style>
+                    <div style="padding: 16px; background: rgba(255, 255, 255, 0.05); border-radius: 8px;">
+                        <h4 style="color: white; font-weight: 600; margin-bottom: 8px;">🗺️ Location Discovery</h4>
+                        <p style="color: #9ca3af; font-size: 14px; margin: 0;">
+                            Search any location and get AI-curated information about food, hotels, attractions, and local history.
+                        </p>
+                    </div>
+                    
+                    <div style="padding: 16px; background: rgba(255, 255, 255, 0.05); border-radius: 8px;">
+                        <h4 style="color: white; font-weight: 600; margin-bottom: 8px;">📍 Interactive Pins</h4>
+                        <p style="color: #9ca3af; font-size: 14px; margin: 0;">
+                            Pin your own media content to locations and discover what others have shared around the world.
+                        </p>
+                    </div>
+                    
+                    <div style="padding: 16px; background: rgba(255, 255, 255, 0.05); border-radius: 8px;">
+                        <h4 style="color: white; font-weight: 600; margin-bottom: 8px;">🎬 Video Recording</h4>
+                        <p style="color: #9ca3af; font-size: 14px; margin: 0;">
+                            Create stunning Earth zoom videos to showcase your favorite locations and travel stories.
+                        </p>
+                    </div>
+                    
+                    <div style="padding: 16px; background: rgba(255, 255, 255, 0.05); border-radius: 8px;">
+                        <h4 style="color: white; font-weight: 600; margin-bottom: 8px;">🤖 AI Integration</h4>
+                        <p style="color: #9ca3af; font-size: 14px; margin: 0;">
+                            Get intelligent summaries and recommendations for any location using advanced AI technology.
+                        </p>
+                    </div>
+                </div>
+                
+                <div style="text-center;">
+                    <a href="https://wplace.ai" target="_blank" rel="noopener noreferrer" class="btn btn-gradient btn-lg" style="background: linear-gradient(135deg, #7c3aed 0%, #3b82f6 100%);">
+                        <i data-lucide="globe"></i>
+                        Explore the Full Platform
+                    </a>
+                </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features-section">
+            <div class="section-header">
+                <h3 class="section-title">Powerful Features</h3>
+                <p class="section-subtitle">Everything you need to create professional Earth zoom videos</p>
+            </div>
+
+            <div class="features-grid">
+                <!-- Feature 1 -->
+                <div class="feature-card">
+                    <div class="feature-icon blue">
+                        <i data-lucide="camera"></i>
+                    </div>
+                    <h4 class="feature-title">Multiple Recording Modes</h4>
+                    <p class="feature-description">
+                        Canvas recording for pure map content or screen capture for complete interface recording with audio support.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="feature-card">
+                    <div class="feature-icon purple">
+                        <i data-lucide="globe"></i>
+                    </div>
+                    <h4 class="feature-title">World Tour Presets</h4>
+                    <p class="feature-description">
+                        Pre-built animation sequences featuring world capitals, natural wonders, and famous landmarks.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="feature-card">
+                    <div class="feature-icon green">
+                        <i data-lucide="zap"></i>
+                    </div>
+                    <h4 class="feature-title">High Performance</h4>
+                    <p class="feature-description">
+                        Optimized recording engine with support for 4K quality, 60fps frame rates, and efficient compression.
+                    </p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="feature-card">
+                    <div class="feature-icon orange">
+                        <i data-lucide="download"></i>
+                    </div>
+                    <h4 class="feature-title">Instant Export</h4>
+                    <p class="feature-description">
+                        Download your recordings immediately as WebM files. No server uploads or waiting times required.
+                    </p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="feature-card">
+                    <div class="feature-icon red">
+                        <i data-lucide="monitor"></i>
+                    </div>
+                    <h4 class="feature-title">Browser Native</h4>
+                    <p class="feature-description">
+                        No software installation needed. Works directly in modern browsers using native MediaRecorder API.
+                    </p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="feature-card">
+                    <div class="feature-icon yellow">
+                        <i data-lucide="sparkles"></i>
+                    </div>
+                    <h4 class="feature-title">Open Source</h4>
+                    <p class="feature-description">
+                        Completely open source and free to use. Built with HTML, CSS, JavaScript, and Mapbox GL JS.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works Section -->
+        <section class="how-it-works-section">
+            <div class="section-header">
+                <h3 class="section-title">How It Works</h3>
+                <p class="section-subtitle">Simple steps to create your Earth zoom videos</p>
+            </div>
+
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-number" style="background: #2563eb; padding: 16px; font-size: 24px; font-weight: 700; color: white; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; width: fit-content; height: fit-content; margin: 0 auto 16px auto;">1</div>
+                    <h4 class="step-title">Choose Your Mode</h4>
+                    <p class="step-description">
+                        Select manual recording for free navigation or choose from our world tour presets.
+                    </p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number" style="background: #7c3aed; padding: 16px; font-size: 24px; font-weight: 700; color: white; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; width: fit-content; height: fit-content; margin: 0 auto 16px auto;">2</div>
+                    <h4 class="step-title">Configure Settings</h4>
+                    <p class="step-description">
+                        Adjust video quality, frame rate, duration, and choose between canvas or screen recording.
+                    </p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number" style="background: #059669; padding: 16px; font-size: 24px; font-weight: 700; color: white; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; width: fit-content; height: fit-content; margin: 0 auto 16px auto;">3</div>
+                    <h4 class="step-title">Record & Export</h4>
+                    <p class="step-description">
+                        Hit record and navigate the Earth. Your video will be ready for download immediately.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="cta-section">
+            <div class="cta-card">
+                <h3 class="cta-title">Ready to Start Recording?</h3>
+                <p class="cta-description">
+                    Launch the studio and create your first Earth zoom video in minutes.
+                </p>
+                <a href="studio.html" class="btn btn-gradient btn-lg">
+                    <i data-lucide="play"></i>
+                    Launch Studio Now
+                </a>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="footer-icon">
+                        <i data-lucide="globe"></i>
+                    </div>
+                    <span class="footer-title">Mapbox Earth Recorder</span>
+                </div>
+                <div class="footer-text" style="display: flex; align-items: center; gap: 16px; font-size: 14px;">
+                    <span>Open Source by <a href="https://wplace.ai" target="_blank" rel="noopener noreferrer" style="color: #93c5fd; text-decoration: underline;">Wplace.ai</a></span>
+                    <span>•</span>
+                    <span>Powered by Mapbox GL JS</span>
+                    <a href="https://github.com" target="_blank" rel="noopener noreferrer" style="color: inherit;" onmouseover="this.style.color='white'" onmouseout="this.style.color='inherit'">
+                        <i data-lucide="github" style="width: 16px; height: 16px;"></i>
+                    </a>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Demo play function
+        function playDemo() {
+            alert('Demo video would play here. In a real implementation, this would show a demo video or redirect to a demo page.');
+        }
+    </script>
+</body>
+</html>

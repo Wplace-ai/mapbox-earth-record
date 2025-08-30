@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Earth Zoom Studio - Mapbox Earth Recorder</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/shadcn-ui.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link href='https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css' rel='stylesheet' />
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <!-- Mapbox GL JS -->
+    <script src='https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js'></script>
+</head>
+<body class="studio-page">
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p>Loading Earth...</p>
+    </div>
+
+    <!-- Error Container -->
+    <div id="error-container" class="error-container hidden">
+        <div class="error-content">
+            <h2 class="error-title">Map Loading Error</h2>
+            <p id="error-message" class="error-message">Failed to load map</p>
+            <button class="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3" onclick="location.reload()">
+                Reload Page
+            </button>
+        </div>
+    </div>
+
+    <!-- Map Container -->
+    <div id="map-container" class="map-container">
+        <!-- The map will be rendered here -->
+    </div>
+
+    <!-- Recorder Panel moved to container below -->
+
+    <!-- Earth Zoom Recorder Container - Matches NextJS structure -->
+    <div class="fixed top-4 left-4 z-50">
+        <div class="space-y-4">
+            <!-- Recorder Toggle Button -->
+            <button id="recorder-toggle" class="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white" 
+                    onclick="toggleRecorderPanel()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles h-4 w-4">
+                    <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path>
+                    <path d="M20 3v4"></path>
+                    <path d="M22 5h-4"></path>
+                    <path d="M4 17v2"></path>
+                    <path d="M5 18H3"></path>
+                </svg>
+                Earth Zoom Recorder
+            </button>
+
+            <!-- Recorder Panel -->
+            <div id="recorder-panel" class="bg-background/90 backdrop-blur-sm rounded-lg p-4 shadow-lg w-80 mt-2 hidden">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-video h-5 w-5">
+                            <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"></path>
+                            <rect x="2" y="6" width="14" height="12" rx="2"></rect>
+                        </svg>
+                        <span class="font-medium">Earth Zoom Recorder</span>
+                    </div>
+                    <button class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-8 w-8 p-0" onclick="toggleRecorderPanel()">×</button>
+                </div>
+
+                <div class="space-y-4 max-h-[32rem] overflow-y-auto">
+                    <!-- Recording Settings -->
+                    <div class="border rounded-lg p-3 space-y-3 bg-muted/30">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-medium">Recording Settings</span>
+                            <div id="recording-mode-indicator" class="flex items-center gap-1 text-xs text-muted-foreground">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-video h-3 w-3">
+                                    <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"></path>
+                                    <rect x="2" y="6" width="14" height="12" rx="2"></rect>
+                                </svg>
+                                Canvas
+                            </div>
+                        </div>
+
+                        <!-- Capture Mode -->
+                        <div>
+                            <label class="text-xs font-medium mb-1 block">Capture Mode</label>
+                            <div class="flex gap-1">
+                                <button class="inline-flex items-center justify-center whitespace-nowrap font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-3 flex-1 text-xs h-7" id="canvas-mode-btn" onclick="setRecordingMode('canvas')">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-video h-3 w-3 mr-1">
+                                        <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"></path>
+                                        <rect x="2" y="6" width="14" height="12" rx="2"></rect>
+                                    </svg>
+                                    Canvas
+                                </button>
+                                <button class="inline-flex items-center justify-center whitespace-nowrap font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md px-3 flex-1 text-xs h-7" id="screen-mode-btn" onclick="setRecordingMode('screen')">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor h-3 w-3 mr-1">
+                                        <rect width="20" height="14" x="2" y="3" rx="2"></rect>
+                                        <line x1="8" x2="16" y1="21" y2="21"></line>
+                                        <line x1="12" x2="12" y1="17" y2="21"></line>
+                                    </svg>
+                                    Screen
+                                </button>
+                            </div>
+                            <p class="text-xs text-muted-foreground mt-1">Map only (higher quality, no popups)</p>
+                        </div>
+
+                        <!-- Audio Option (for screen recording) -->
+                        <div id="audio-option" class="hidden">
+                            <label class="text-xs font-medium mb-1 block">Audio</label>
+                            <button class="inline-flex items-center justify-center whitespace-nowrap font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md px-3 w-full text-xs h-7" id="audio-btn" onclick="toggleAudio()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-2 h-3 w-3 mr-1">
+                                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                                </svg>
+                                Video Only
+                            </button>
+                        </div>
+
+                        <!-- Capture Area Option (for screen recording) -->
+                        <div id="capture-area-option" class="hidden space-y-2">
+                            <label class="text-xs font-medium mb-1 block">Capture Area</label>
+                            <button class="inline-flex items-center justify-center whitespace-nowrap font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md px-3 w-full text-xs h-7" id="capture-area-btn" onclick="toggleCaptureArea()">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-settings h-3 w-3 mr-1">
+                                    <path d="M12.22 2h-.44a2 2 0 0 0-2 2.18l.2 1.46a.5.5 0 0 1-.26.59c-.26.13-.49.29-.7.49l-.22.2a.5.5 0 0 1-.61.01L7.29 6.49a2 2 0 0 0-2.83 0l-.42.42a2 2 0 0 0 0 2.83l.44.9a.5.5 0 0 1-.01.61l-.2.22c-.2.21-.36.44-.49.7a.5.5 0 0 1-.59.26L2.18 11.78a2 2 0 0 0-2.18 2v.44a2 2 0 0 0 2.18 2l1.46.2a.5.5 0 0 1 .59.26c.13.26.29.49.49.7l.2.22a.5.5 0 0 1 .01.61l-.44.9a2 2 0 0 0 0 2.83l.42.42a2 2 0 0 0 2.83 0l.9-.44a.5.5 0 0 1 .61.01l.22.2c.21.2.44.36.7.49a.5.5 0 0 1 .26.59l-.2 1.46a2 2 0 0 0 2 2.18h.44a2 2 0 0 0 2-2.18l-.2-1.46a.5.5 0 0 1 .26-.59c.26-.13.49-.29.7-.49l.22-.2a.5.5 0 0 1 .61-.01l.9.44a2 2 0 0 0 2.83 0l.42-.42a2 2 0 0 0 0-2.83l-.44-.9a.5.5 0 0 1 .01-.61l.2-.22c.2-.21.36-.44.49-.7a.5.5 0 0 1 .59-.26l1.46.2a2 2 0 0 0 2.18-2v-.44a2 2 0 0 0-2.18-2l-1.46-.2a.5.5 0 0 1-.59-.26c-.13-.26-.29-.49-.49-.7l-.2-.22a.5.5 0 0 1-.01-.61l.44-.9a2 2 0 0 0 0-2.83l-.42-.42a2 2 0 0 0-2.83 0l-.9.44a.5.5 0 0 1-.61-.01l-.22-.2c-.21-.2-.44-.36-.7-.49a.5.5 0 0 1-.26-.59l.2-1.46a2 2 0 0 0-2-2.18Z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                Full Screen
+                            </button>
+                            
+                            <div id="region-capture-settings" class="hidden p-2 border rounded space-y-2 bg-muted/20">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-medium">Recording Region</span>
+                                    <button class="inline-flex items-center justify-center whitespace-nowrap font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-2 text-xs h-6" onclick="selectRegionArea()">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-settings h-3 w-3 mr-1">
+                                            <path d="M12.22 2h-.44a2 2 0 0 0-2 2.18l.2 1.46a.5.5 0 0 1-.26.59c-.26.13-.49.29-.7.49l-.22.2a.5.5 0 0 1-.61.01L7.29 6.49a2 2 0 0 0-2.83 0l-.42.42a2 2 0 0 0 0 2.83l.44.9a.5.5 0 0 1-.01.61l-.2.22c-.2.21-.36.44-.49.7a.5.5 0 0 1-.59.26L2.18 11.78a2 2 0 0 0-2.18 2v.44a2 2 0 0 0 2.18 2l1.46.2a.5.5 0 0 1 .59.26c.13.26.29.49.49.7l.2.22a.5.5 0 0 1 .01.61l-.44.9a2 2 0 0 0 0 2.83l.42.42a2 2 0 0 0 2.83 0l.9-.44a.5.5 0 0 1 .61.01l.22.2c.21.2.44.36.7.49a.5.5 0 0 1 .26.59l-.2 1.46a2 2 0 0 0 2 2.18h.44a2 2 0 0 0 2-2.18l-.2-1.46a.5.5 0 0 1 .26-.59c.26-.13.49-.29.7-.49l.22-.2a.5.5 0 0 1 .61-.01l.9.44a2 2 0 0 0 2.83 0l.42-.42a2 2 0 0 0 0-2.83l-.44-.9a.5.5 0 0 1 .01-.61l.2-.22c.2-.21.36-.44.49-.7a.5.5 0 0 1 .59-.26l1.46.2a2 2 0 0 0 2.18-2v-.44a2 2 0 0 0-2.18-2l-1.46-.2a.5.5 0 0 1-.59-.26c-.13-.26-.29-.49-.49-.7l-.2-.22a.5.5 0 0 1-.01-.61l.44-.9a2 2 0 0 0 0-2.83l-.42-.42a2 2 0 0 0-2.83 0l-.9.44a.5.5 0 0 1-.61-.01l-.22-.2c-.21-.2-.44-.36-.7-.49a.5.5 0 0 1-.26-.59l.2-1.46a2 2 0 0 0-2-2.18Z"></path>
+                                            <circle cx="12" cy="12" r="3"></circle>
+                                        </svg>
+                                        Select Area
+                                    </button>
+                                </div>
+                                
+                                <div class="grid grid-cols-2 gap-1 text-xs">
+                                    <div>
+                                        <label class="text-xs opacity-70">X Position</label>
+                                        <input type="number" id="region-x-display" value="0" min="0" class="w-full p-1 border rounded text-xs" readonly>
+                                    </div>
+                                    <div>
+                                        <label class="text-xs opacity-70">Y Position</label>
+                                        <input type="number" id="region-y-display" value="0" min="0" class="w-full p-1 border rounded text-xs" readonly>
+                                    </div>
+                                    <div>
+                                        <label class="text-xs opacity-70">Width</label>
+                                        <input type="number" id="region-width-display" value="800" min="100" class="w-full p-1 border rounded text-xs" readonly>
+                                    </div>
+                                    <div>
+                                        <label class="text-xs opacity-70">Height</label>
+                                        <input type="number" id="region-height-display" value="600" min="100" class="w-full p-1 border rounded text-xs" readonly>
+                                    </div>
+                                </div>
+                                
+                                <div class="text-xs opacity-70 text-center" id="region-preview-summary">
+                                    800 × 600 at (0, 0)
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quality Settings -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-xs font-medium mb-1 block">Quality</label>
+                                <select class="w-full text-xs p-1 border rounded h-7 bg-background" id="quality-select" onchange="updateQuality()">
+                                    <option value="low">Low (1Mbps)</option>
+                                    <option value="medium" selected>Medium (2.5Mbps)</option>
+                                    <option value="high">High (5Mbps)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-xs font-medium mb-1 block">Frame Rate</label>
+                                <select class="w-full text-xs p-1 border rounded h-7 bg-background" id="framerate-select" onchange="updateFrameRate()">
+                                    <option value="24">24 FPS</option>
+                                    <option value="30" selected>30 FPS</option>
+                                    <option value="60">60 FPS</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Duration Settings -->
+                        <div>
+                            <label class="text-xs font-medium mb-1 block">Duration</label>
+                            <div class="flex gap-1">
+                                <button class="inline-flex items-center justify-center whitespace-nowrap font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md px-3 flex-1 text-xs h-7" onclick="setDuration(5000)">5s</button>
+                                <button class="inline-flex items-center justify-center whitespace-nowrap font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-3 flex-1 text-xs h-7" onclick="setDuration(10000)">10s</button>
+                                <button class="inline-flex items-center justify-center whitespace-nowrap font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md px-3 flex-1 text-xs h-7" onclick="setDuration(15000)">15s</button>
+                                <button class="inline-flex items-center justify-center whitespace-nowrap font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md px-3 flex-1 text-xs h-7" onclick="setDuration(0)">Manual</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mode Selection -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <button class="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 gap-1" id="manual-mode-btn" onclick="setMode('manual')">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-camera h-3 w-3">
+                                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+                                <circle cx="12" cy="13" r="3"></circle>
+                            </svg>
+                            Manual
+                        </button>
+                        <button class="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 gap-1" id="tour-mode-btn" onclick="setMode('world-tour')">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe h-3 w-3">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+                                <path d="M2 12h20"></path>
+                            </svg>
+                            Tour
+                        </button>
+                    </div>
+
+                    <!-- Manual Recording Controls -->
+                    <div id="manual-controls" class="flex gap-2">
+                        <button id="record-btn" class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-3" onclick="toggleRecording()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play h-3 w-3 mr-1">
+                                <polygon points="6 3 20 12 6 21 6 3"></polygon>
+                            </svg>
+                            Start Recording
+                        </button>
+                    </div>
+
+                    <!-- World Tour Controls -->
+                    <div id="tour-controls" class="tour-selector hidden">
+                        <div class="form-group">
+                            <label class="form-label">Choose Preset</label>
+                            <select class="form-control" id="preset-select" onchange="updatePreset()">
+                                <!-- Options will be populated by JavaScript -->
+                            </select>
+                        </div>
+                        
+                        <div id="preset-info" class="preset-info">
+                            <div class="preset-title">Loading presets...</div>
+                        </div>
+                        
+                        <button id="tour-record-btn" class="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3 w-full" onclick="startWorldTour()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play h-3 w-3 mr-1">
+                                <polygon points="6 3 20 12 6 21 6 3"></polygon>
+                            </svg>
+                            Start Tour
+                        </button>
+                    </div>
+
+                    <!-- Recording Status - Hidden to match NextJS version -->
+                    <div id="recording-status" class="recording-status idle hidden">
+                        <span id="status-text">Ready to record</span>
+                    </div>
+
+                    <!-- Error Display -->
+                    <div id="error-display" class="error-message hidden">
+                        <span id="error-text">Error message will appear here</span>
+                    </div>
+
+                    <!-- Recording Result -->
+                    <div id="result-card" class="result-card hidden">
+                        <h4 class="result-title">Recording Complete</h4>
+                        <div id="result-details" class="result-details">
+                            <!-- Details will be populated by JavaScript -->
+                        </div>
+                        <button id="download-btn" class="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3 w-full" onclick="downloadRecording()">
+                            <i data-lucide="download" class="h-3 w-3 mr-1"></i>
+                            Download
+                        </button>
+                    </div>
+
+                    <!-- Instructions -->
+                    <div class="text-xs text-muted-foreground border-t pt-2 mt-3">
+                        <strong>Recording Modes:</strong><br>
+                        • Manual: Free navigation during recording<br>
+                        • Tour: Automated world tour with preset locations<br>
+                        <strong>Capture Modes:</strong><br>
+                        • Canvas: Map only (higher quality)<br>
+                        • Screen: Full screen (captures everything)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instructions Overlay -->
+    <div class="instructions-overlay">
+        <h3 class="instructions-title">🎬 How to Record</h3>
+        <ul class="instructions-list">
+            <li>• Click the recorder button in the top-left</li>
+            <li>• Choose your recording mode and settings</li>
+            <li>• Press record and navigate the Earth</li>
+            <li>• Stop recording to save your video</li>
+        </ul>
+        <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.2); font-size: 12px; color: rgba(255, 255, 255, 0.7);">
+            Open Source tool by <a href="https://wplace.ai" target="_blank" rel="noopener noreferrer" style="color: #93c5fd; text-decoration: underline;">Wplace.ai</a>
+        </div>
+    </div>
+
+    <!-- Mapbox Attribution -->
+    <div class="mapbox-attribution">
+        <a href="https://www.mapbox.com/" target="_blank" rel="noopener noreferrer">
+            © Mapbox
+        </a>
+    </div>
+
+    <!-- Region Selector Modal -->
+    <div id="region-selector" class="region-selector hidden">
+        <div class="region-modal">
+            <h3 class="region-title">Select Recording Region</h3>
+            
+            <div class="region-controls">
+                <div class="form-group">
+                    <label class="form-label">X Position</label>
+                    <input type="number" class="form-control" id="region-x" value="0" min="0">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Y Position</label>
+                    <input type="number" class="form-control" id="region-y" value="0" min="0">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Width</label>
+                    <input type="number" class="form-control" id="region-width" value="800" min="100">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Height</label>
+                    <input type="number" class="form-control" id="region-height" value="600" min="100">
+                </div>
+            </div>
+            
+            <div class="region-preview">
+                <span id="region-preview-text">Region Preview</span>
+            </div>
+            
+            <div class="region-buttons">
+                <button class="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3" onclick="cancelRegionSelection()">Cancel</button>
+                <button class="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-3" onclick="confirmRegionSelection()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="js/region-selector.js"></script>
+    <script src="js/presets.js"></script>
+    <script src="js/animation-manager.js"></script>
+    <script src="js/video-recorder.js"></script>
+    <script src="js/mapbox-setup.js"></script>
+    <script src="js/ui-controller.js"></script>
+    
+    <script>
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Lucide icons
+            lucide.createIcons();
+            
+            // Initialize the application
+            initializeApp();
+        });
+    </script>
+</body>
+</html>
